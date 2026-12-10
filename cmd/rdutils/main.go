@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/ht4w5/rdutils/internal/app"
+	"github.com/ht4w5/rdutil/internal/app"
 )
 
 func main() {
