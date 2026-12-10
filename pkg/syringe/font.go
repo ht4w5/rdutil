@@ -54,6 +54,24 @@ func loadFont() (*sfnt.Font, error) {
 	return fontVal, fontErr
 }
 
+// newFace returns a face for the embedded font at the given pixel size.
+// Only integer multiples of 12 rasterize without anti-aliasing.
+func newFace(size float64) (font.Face, error) {
+	f, err := loadFont()
+	if err != nil {
+		return nil, fmt.Errorf("syringe: parse font: %w", err)
+	}
+	face, err := opentype.NewFace(f, &opentype.FaceOptions{
+		Size:    size,
+		DPI:     72,
+		Hinting: font.HintingFull,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("syringe: new face: %w", err)
+	}
+	return face, nil
+}
+
 // glyphCell rasterizes ch's glyph into a cellSize×cellSize coverage
 // mask: 255 = ink, 0 = background. The glyph is centered horizontally
 // in the cell (full-width runes advance 12 px, half-width 6 px) with its
@@ -64,19 +82,15 @@ func loadFont() (*sfnt.Font, error) {
 func glyphCell(ch rune) (*image.Alpha, error) {
 	f, err := loadFont()
 	if err != nil {
-		return nil, fmt.Errorf("syringe: parse font: %w", err)
+		return nil, err
 	}
 	if idx, err := f.GlyphIndex(nil, ch); err != nil || idx == 0 {
 		return nil, fmt.Errorf("syringe: %q: %w", ch, ErrUnsupportedRune)
 	}
 
-	face, err := opentype.NewFace(f, &opentype.FaceOptions{
-		Size:    fontSize,
-		DPI:     72,
-		Hinting: font.HintingFull,
-	})
+	face, err := newFace(fontSize)
 	if err != nil {
-		return nil, fmt.Errorf("syringe: new face: %w", err)
+		return nil, err
 	}
 	ascent := face.Metrics().Ascent
 	advance := font.MeasureString(face, string(ch))

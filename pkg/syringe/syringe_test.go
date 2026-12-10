@@ -17,18 +17,18 @@ const (
 )
 
 func TestRenderDimensions(t *testing.T) {
-	img, err := Render(color.RGBA{R: 0xff, A: 0xff}, fullwidth)
+	img, err := RenderIcon(color.RGBA{R: 0xff, A: 0xff}, fullwidth)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := img.Bounds(); got != image.Rect(0, 0, Width, Height) {
+	if got := img.Bounds(); got != image.Rect(0, 0, IconWidth, IconHeight) {
 		t.Errorf("bounds = %v, want (0,0)-(19,15)", got)
 	}
 }
 
 func TestRenderBackground(t *testing.T) {
 	bg := color.RGBA{R: 0x10, G: 0x20, B: 0x30, A: 0xff}
-	img, err := Render(bg, fullwidth)
+	img, err := RenderIcon(bg, fullwidth)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestRenderBackground(t *testing.T) {
 }
 
 func TestRenderIgnoresBackgroundAlpha(t *testing.T) {
-	img, err := Render(color.RGBA{R: 0x10, G: 0x20, B: 0x30, A: 0x00}, fullwidth)
+	img, err := RenderIcon(color.RGBA{R: 0x10, G: 0x20, B: 0x30, A: 0x00}, fullwidth)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,13 +63,13 @@ func TestRenderContrast(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			img, err := Render(tc.bg, fullwidth)
+			img, err := RenderIcon(tc.bg, fullwidth)
 			if err != nil {
 				t.Fatal(err)
 			}
 			found := false
-			for y := 0; y < Height; y++ {
-				for x := 0; x < Width; x++ {
+			for y := 0; y < IconHeight; y++ {
+				for x := 0; x < IconWidth; x++ {
 					if img.RGBAAt(x, y) == tc.want {
 						found = true
 					}
@@ -85,12 +85,12 @@ func TestRenderContrast(t *testing.T) {
 func TestRenderIsTwoTone(t *testing.T) {
 	bg := color.RGBA{R: 0x7f, G: 0x7f, B: 0x7f, A: 0xff}
 	for _, ch := range []rune{fullwidth, halfwidth, '.'} {
-		img, err := Render(bg, ch)
+		img, err := RenderIcon(bg, ch)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for y := 0; y < Height; y++ {
-			for x := 0; x < Width; x++ {
+		for y := 0; y < IconHeight; y++ {
+			for x := 0; x < IconWidth; x++ {
 				got := img.RGBAAt(x, y)
 				if got != bg && got != (color.RGBA{A: 0xff}) && got != (color.RGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}) {
 					t.Fatalf("rune %q pixel(%d,%d) = %v, want bg, black, or white", ch, x, y, got)
@@ -103,9 +103,9 @@ func TestRenderIsTwoTone(t *testing.T) {
 // inkBounds returns the bounding box of all non-background pixels.
 func inkBounds(t *testing.T, img *image.RGBA, bg color.RGBA) image.Rectangle {
 	t.Helper()
-	minX, minY, maxX, maxY := Width, Height, -1, -1
-	for y := 0; y < Height; y++ {
-		for x := 0; x < Width; x++ {
+	minX, minY, maxX, maxY := IconWidth, IconHeight, -1, -1
+	for y := 0; y < IconHeight; y++ {
+		for x := 0; x < IconWidth; x++ {
 			if img.RGBAAt(x, y) == bg {
 				continue
 			}
@@ -133,7 +133,7 @@ func TestRenderInkInsideCell(t *testing.T) {
 	bg := color.RGBA{A: 0xff}
 	cell := image.Rect(cellX, cellY, cellX+cellSize, cellY+cellSize)
 	for _, ch := range []rune{fullwidth, halfwidth, '.'} {
-		img, err := Render(bg, ch)
+		img, err := RenderIcon(bg, ch)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -145,7 +145,7 @@ func TestRenderInkInsideCell(t *testing.T) {
 
 func TestRenderHalfwidthCentered(t *testing.T) {
 	bg := color.RGBA{A: 0xff}
-	img, err := Render(bg, halfwidth)
+	img, err := RenderIcon(bg, halfwidth)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,15 +160,15 @@ func TestRenderHalfwidthCentered(t *testing.T) {
 }
 
 func TestRenderUnsupportedRune(t *testing.T) {
-	_, err := Render(color.RGBA{A: 0xff}, '\U0010FFFF')
+	_, err := RenderIcon(color.RGBA{A: 0xff}, '\U0010FFFF')
 	if !errors.Is(err, ErrUnsupportedRune) {
-		t.Errorf("Render(unsupported) = %v, want ErrUnsupportedRune", err)
+		t.Errorf("RenderIcon(unsupported) = %v, want ErrUnsupportedRune", err)
 	}
 }
 
 func TestEncodeSmoke(t *testing.T) {
 	var buf bytes.Buffer
-	img, err := Render(color.RGBA{R: 0xff, A: 0xff}, fullwidth)
+	img, err := RenderIcon(color.RGBA{R: 0xff, A: 0xff}, fullwidth)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,14 +179,14 @@ func TestEncodeSmoke(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := got.Bounds(); b != image.Rect(0, 0, Width, Height) {
+	if b := got.Bounds(); b != image.Rect(0, 0, IconWidth, IconHeight) {
 		t.Errorf("decoded bounds = %v, want (0,0)-(19,15)", b)
 	}
 }
 
 func TestWritePNGSmoke(t *testing.T) {
 	var buf bytes.Buffer
-	if err := WritePNG(&buf, color.RGBA{G: 0xff, A: 0xff}, fullwidth); err != nil {
+	if err := WriteIconPNG(&buf, color.RGBA{G: 0xff, A: 0xff}, fullwidth); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := png.Decode(bytes.NewReader(buf.Bytes())); err != nil {

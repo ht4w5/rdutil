@@ -15,30 +15,30 @@ import (
 )
 
 const (
-	// Width and Height are the icon dimensions recommended by the game
+	// IconWidth and IconHeight are the icon dimensions recommended by the game
 	// (SyringeIconRecommendedDimensions). Content should be exactly
 	// this size; anything else is scaled to fit and letterboxed.
-	Width  = 19
-	Height = 15
+	IconWidth  = 19
+	IconHeight = 15
 
 	// cellX and cellY position the 12×12 glyph cell inside the icon:
 	// the 7×3 slack floors to a left/top margin of 3/1.
-	cellX = (Width - cellSize) / 2
-	cellY = (Height - cellSize) / 2
+	cellX = (IconWidth - cellSize) / 2
+	cellY = (IconHeight - cellSize) / 2
 )
 
 // ErrUnsupportedRune is reported (wrapped) when the embedded font has
 // no glyph for the requested rune.
 var ErrUnsupportedRune = errors.New("rune not in font")
 
-// Render returns a Width×Height icon: the background filled with bg and
+// RenderIcon returns an IconWidth×IconHeight icon: the background filled with bg and
 // ch's glyph centered in a 12×12 cell, drawn black or white, whichever
 // contrasts more with bg. The result is fully opaque; bg's alpha is
 // ignored. Every pixel is exactly one of the two colors.
 //
 // It reports an error wrapping ErrUnsupportedRune if the font has no
 // glyph for ch.
-func Render(bg color.Color, ch rune) (*image.RGBA, error) {
+func RenderIcon(bg color.Color, ch rune) (*image.RGBA, error) {
 	cell, err := glyphCell(ch)
 	if err != nil {
 		return nil, err
@@ -50,9 +50,9 @@ func Render(bg color.Color, ch rune) (*image.RGBA, error) {
 		fgColor = color.RGBA{255, 255, 255, 255}
 	}
 
-	img := image.NewRGBA(image.Rect(0, 0, Width, Height))
-	for y := 0; y < Height; y++ {
-		for x := 0; x < Width; x++ {
+	img := image.NewRGBA(image.Rect(0, 0, IconWidth, IconHeight))
+	for y := 0; y < IconHeight; y++ {
+		for x := 0; x < IconWidth; x++ {
 			img.SetRGBA(x, y, bgColor)
 		}
 	}
@@ -76,9 +76,9 @@ func Encode(w io.Writer, img image.Image) error {
 	return nil
 }
 
-// WritePNG renders the icon for bg and ch and writes it to w as a PNG.
-func WritePNG(w io.Writer, bg color.Color, ch rune) error {
-	img, err := Render(bg, ch)
+// WriteIconPNG renders the icon for bg and ch and writes it to w as a PNG.
+func WriteIconPNG(w io.Writer, bg color.Color, ch rune) error {
+	img, err := RenderIcon(bg, ch)
 	if err != nil {
 		return err
 	}
