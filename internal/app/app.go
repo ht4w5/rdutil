@@ -4,12 +4,18 @@ import (
 	"context"
 	"fmt"
 	"os"
+
+	"github.com/spf13/pflag"
 )
 
 func Run(ctx context.Context) error {
 	if len(os.Args) < 2 {
 		Usage()
 		return fmt.Errorf("no command specified")
+	}
+
+	pflag.Usage = func() {
+		pflag.PrintDefaults()
 	}
 
 	switch os.Args[1] {
@@ -21,6 +27,8 @@ func Run(ctx context.Context) error {
 		return nil
 	case "unpack":
 		return Unpack(ctx)
+	case "pack":
+		return Pack(ctx)
 	default:
 		return fmt.Errorf("unknown command: %s", os.Args[1])
 	}
