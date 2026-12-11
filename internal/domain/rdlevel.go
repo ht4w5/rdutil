@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ht4w5/rdutil/pkg/jsonx"
 	"github.com/valyala/fastjson"
 )
 
@@ -15,11 +16,11 @@ type Level struct {
 }
 
 func NewLevel(levelBytes []byte) (*Level, error) {
-	if levelBytes != nil {
+	if levelBytes == nil {
 		return nil, errors.New("nil levelJSON")
 	}
 
-	v, err := fastjson.ParseBytes(levelBytes)
+	v, err := fastjson.ParseBytes(jsonx.SanitizeJSON(levelBytes))
 	if err != nil {
 		return nil, fmt.Errorf("parse level: %w", err)
 	}
@@ -35,6 +36,33 @@ func (l *Level) MarshalTo(dst []byte) []byte {
 
 func (l *Level) GetVersion() int {
 	return l.raw.Get("settings").GetInt("version")
+}
+
+func (l *Level) GetSong() string {
+	return string(l.raw.Get("settings").GetStringBytes("song"))
+}
+
+func (l *Level) GetArtist() string {
+	return string(l.raw.Get("settings").GetStringBytes("artist"))
+}
+
+func (l *Level) GetRankMaxMistakes() ([4]int, error) {
+	// D, C, B, A
+	var result [4]int
+	arr := l.raw.Get("settings").GetArray("rankMaxMistakes")
+	if len(arr) != 4 {
+		return result, fmt.Errorf("settings.rankMaxMistakes: bad array length: %d (expect 4)", len(arr))
+	}
+
+	for i, e := range arr {
+		n, err := e.Int()
+		if err != nil {
+			return result, fmt.Errorf("settings.rankMaxMistakes[%d]: not an int", i)
+		}
+		result[i] = n
+	}
+
+	return result, nil
 }
 
 func (l *Level) SetArtist(artist string) {

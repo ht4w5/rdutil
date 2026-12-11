@@ -29,6 +29,8 @@ func Run(ctx context.Context) error {
 		return Unpack(ctx)
 	case "pack":
 		return Pack(ctx)
+	case "inject":
+		return Inject(ctx)
 	default:
 		return fmt.Errorf("unknown command: %s", os.Args[1])
 	}

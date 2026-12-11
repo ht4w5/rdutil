@@ -41,12 +41,8 @@ var commandUsageList = []commandUsage{
 		desc: "Pack a level directory to an .rdzip file",
 	},
 	{
-		name: "syringe",
-		desc: "Generate syringe icon",
-	},
-	{
-		name: "preview",
-		desc: "Generate preview image",
+		name: "inject",
+		desc: "Inject preset settings to .rdlevel file",
 	},
 }
 

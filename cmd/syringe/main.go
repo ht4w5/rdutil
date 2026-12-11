@@ -16,10 +16,10 @@ package main
 
 import (
 	"fmt"
-	"image/color"
 	"io"
 	"os"
 
+	"github.com/ht4w5/rdutil/pkg/colorx"
 	"github.com/ht4w5/rdutil/pkg/syringe"
 )
 
@@ -55,7 +55,7 @@ func runIcon(args []string) error {
 	if len(args) != 2 {
 		return fmt.Errorf("icon: want 2 arguments, got %d", len(args))
 	}
-	bg, err := parseColor(args[0])
+	bg, err := colorx.ParseColor(args[0])
 	if err != nil {
 		return err
 	}
@@ -72,7 +72,7 @@ func runPreview(args []string) error {
 	if len(args) != 3 {
 		return fmt.Errorf("preview: want 3 arguments, got %d", len(args))
 	}
-	bg, err := parseColor(args[0])
+	bg, err := colorx.ParseColor(args[0])
 	if err != nil {
 		return err
 	}
@@ -93,35 +93,4 @@ func writePNG(name string, f func(io.Writer) error) error {
 		return err
 	}
 	return file.Close()
-}
-
-// parseColor parses hex RGB: #RRGGBB, RRGGBB, #RGB, or RGB.
-func parseColor(s string) (color.RGBA, error) {
-	hex := []byte{}
-	for i := 0; i < len(s); i++ {
-		if s[i] == '#' {
-			continue
-		}
-		if (s[i] < '0' || s[i] > '9') && (s[i] < 'a' || s[i] > 'f') && (s[i] < 'A' || s[i] > 'F') {
-			return color.RGBA{}, fmt.Errorf("bad color %q: want #RRGGBB or #RGB", s)
-		}
-		hex = append(hex, s[i])
-	}
-	expand := func(c byte) byte {
-		if c >= '0' && c <= '9' {
-			return c - '0'
-		}
-		if c >= 'a' && c <= 'f' {
-			return c - 'a' + 10
-		}
-		return c - 'A' + 10
-	}
-	switch len(hex) {
-	case 3:
-		return color.RGBA{expand(hex[0]) * 0x11, expand(hex[1]) * 0x11, expand(hex[2]) * 0x11, 0xff}, nil
-	case 6:
-		return color.RGBA{expand(hex[0])<<4 | expand(hex[1]), expand(hex[2])<<4 | expand(hex[3]), expand(hex[4])<<4 | expand(hex[5]), 0xff}, nil
-	default:
-		return color.RGBA{}, fmt.Errorf("bad color %q: want #RRGGBB or #RGB", s)
-	}
 }
