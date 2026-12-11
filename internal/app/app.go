@@ -19,6 +19,8 @@ func Run(ctx context.Context) error {
 	case "version":
 		Version()
 		return nil
+	case "unpack":
+		return Unpack(ctx)
 	default:
 		return fmt.Errorf("unknown command: %s", os.Args[1])
 	}
